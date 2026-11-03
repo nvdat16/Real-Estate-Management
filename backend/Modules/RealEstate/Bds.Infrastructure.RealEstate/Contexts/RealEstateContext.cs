@@ -21,6 +21,20 @@ public sealed class RealEstateContext(DbContextOptions<RealEstateContext> option
 
     public DbSet<Listing> Listings => Set<Listing>();
 
+    public DbSet<KycVerification> KycVerifications => Set<KycVerification>();
+
+    public DbSet<Contract> Contracts => Set<Contract>();
+
+    public DbSet<ContractSignature> ContractSignatures => Set<ContractSignature>();
+
+    public DbSet<ContractOtp> ContractOtps => Set<ContractOtp>();
+
+    public DbSet<Commission> Commissions => Set<Commission>();
+
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+
+    public DbSet<WorkflowJob> WorkflowJobs => Set<WorkflowJob>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);

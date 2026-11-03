@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\Bds.BuildingBlocks.Infrastructure\Bds.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Bds.Service.Identity\Bds.Service.Identity.csproj" />
     <ProjectReference Include="..\..\Modules\RealEstate\Bds.Service.RealEstate\Bds.Service.RealEstate.csproj" />
     <ProjectReference Include="..\..\Modules\Storage\Bds.Service.Storage\Bds.Service.Storage.csproj" />

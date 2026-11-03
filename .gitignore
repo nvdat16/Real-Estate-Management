@@ -14,3 +14,6 @@ TestResults/
 
 # OS
 .DS_Store
+
+# Local uploads and encryption keys
+**/App_Data/

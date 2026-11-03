@@ -6,6 +6,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\Bds.BuildingBlocks.Infrastructure\Bds.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\BuildingBlocks\Bds.BuildingBlocks.Application\Bds.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Bds.Presentation.Identity\Bds.Presentation.Identity.csproj" />
     <ProjectReference Include="..\..\Modules\RealEstate\Bds.Presentation.RealEstate\Bds.Presentation.RealEstate.csproj" />

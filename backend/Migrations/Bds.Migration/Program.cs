@@ -5,6 +5,8 @@ using Bds.Infrastructure.Identity.Seed;
 using Bds.Infrastructure.RealEstate.Contexts;
 using Bds.Infrastructure.RealEstate.Seed;
 using Microsoft.EntityFrameworkCore;
+using Hangfire.PostgreSql;
+using Hangfire;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -16,6 +18,16 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddModuleDbContext<IdentityContext>(connectionString, IdentityContext.Schema);
 builder.Services.AddModuleDbContext<RealEstateContext>(connectionString, RealEstateContext.Schema);
+
+GlobalConfiguration.Configuration.UsePostgreSqlStorage(
+    options => options.UseNpgsqlConnection(connectionString),
+    new PostgreSqlStorageOptions
+    {
+        SchemaName = "hangfire",
+        PrepareSchemaIfNecessary = true,
+        StartupConnectionMaxRetries = 0,
+        AllowDegradedModeWithoutStorage = false,
+    });
 
 using var host = builder.Build();
 using var scope = host.Services.CreateScope();

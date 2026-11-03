@@ -65,6 +65,11 @@ services:
       Smtp__Host: mailpit
       Smtp__Port: "1025"
       Smtp__From: no-reply@bds.local
+      Smtp__Security: None
+      Storage__RootPath: /app/data/files
+      Storage__KeyPath: /app/data/keys
+    volumes:
+      - api-data:/app/data
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
@@ -77,3 +82,4 @@ services:
 
 volumes:
   postgres-data:
+  api-data:

@@ -1,3 +1,5 @@
+using Hangfire;
+using Bds.Service.RealEstate.BackgroundJobs;
 using Bds.Service.RealEstate.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,5 +13,10 @@ public static class RealEstatePresentationExtensions
         services.AddControllers().AddApplicationPart(typeof(RealEstatePresentationExtensions).Assembly);
         services.AddRealEstateService(configuration);
         return services;
+    }
+    public static void ScheduleRealEstateJobs(this IServiceProvider services)
+    {
+        services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<DispatchPendingJobsJob>(
+            "realestate-pending-jobs", job => job.ExecuteAsync(CancellationToken.None), Cron.Minutely());
     }
 }

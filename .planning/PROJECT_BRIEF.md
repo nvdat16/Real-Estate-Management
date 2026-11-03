@@ -32,7 +32,7 @@ Admin, Môi giới, Khách hàng (cùng khách vãng lai không đăng nhập). 
 | Q-04 | Hợp đồng thuê làm đơn giản: ngày bắt đầu, số tháng, giá thuê tháng; giá trị = giá thuê tháng × số tháng; Admin chuyển căn về Còn trống thủ công khi hết hạn |
 | Q-05 | Hóa đơn là chứng từ nội bộ, không phải hóa đơn điện tử |
 | Q-06 | Chỉ thông báo qua email, không làm in-app |
-| Q-07 | Hàng đợi tác vụ dùng Hangfire trên PostgreSQL, retry tối đa 3 lần, dashboard chỉ Admin xem. Chưa thêm vào code; thêm khi làm phần email và PDF |
+| Q-07 | Hàng đợi tác vụ dùng Hangfire trên PostgreSQL, retry tối đa 3 lần, dashboard chỉ Admin xem. Đã có hạ tầng SMTP/Hangfire và dashboard Admin; các luồng email nghiệp vụ và job PDF sẽ nối theo từng feature |
 
 ## Ngoài phạm vi
 
@@ -43,3 +43,7 @@ Thanh toán online, hóa đơn điện tử, chữ ký số chứng thực, thô
 - Docker Compose: `postgres` (17), `redis` (7), `mailpit` (bắt email khi dev, thay MailHog vì có image arm64), `migration` (chạy một lần), `api`.
 - Thứ tự khởi động: postgres → migration → api; api chờ thêm redis và mailpit.
 - Database `bds_website`, schema `identity` và `realestate`.
+
+## Tiến độ backend
+
+Đã triển khai KYC chế độ demo, hợp đồng ký OTP hai bên, giữ căn/hoàn tất giao dịch nguyên tử, hoa hồng, hóa đơn và PDF riêng tư. Xem [hướng dẫn API](../docs/TRANSACTION_WORKFLOWS.md). Các tích hợp KYC thật/SMTP thật chưa được kiểm chứng; còn các đợt khác trong kế hoạch hoàn thiện backend.

@@ -5,6 +5,8 @@ using Bds.Infrastructure.RealEstate.Repositories;
 using Bds.Service.RealEstate.Interfaces;
 using Bds.Service.RealEstate.Services;
 using FluentValidation;
+using Bds.Service.RealEstate.BackgroundJobs;
+using Bds.Service.RealEstate.Helpers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +33,19 @@ public static class RealEstateServiceCollectionExtensions
         services.AddScoped<IAgentService, AgentService>();
         services.AddScoped<IListingService, ListingService>();
 
+        services.AddScoped<IKycRepository, KycRepository>();
+        services.AddScoped<IKycService, KycService>();
+        services.AddScoped<IContractRepository, ContractRepository>();
+        services.AddScoped<IContractService, ContractService>();
+        services.AddScoped<ICommissionRepository, CommissionRepository>();
+        services.AddScoped<ICommissionService, CommissionService>();
+        services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+        services.AddScoped<IInvoiceService, InvoiceService>();
+        services.AddScoped<IWorkflowDocumentRepository, WorkflowDocumentRepository>();
+        services.AddScoped<WorkflowDocuments>();
+        services.AddScoped<IKycProvider, DemoKycProvider>();
+        services.AddScoped<DispatchPendingJobsJob>();
+        services.AddScoped<ProcessWorkflowJob>();
         var assembly = typeof(RealEstateServiceCollectionExtensions).Assembly;
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);

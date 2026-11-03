@@ -1,4 +1,6 @@
 using System.Text;
+using Hangfire;
+using Bds.BuildingBlocks.Infrastructure.Extensions;
 using Bds.BuildingBlocks.Application.Extensions;
 using Bds.BuildingBlocks.Application.Security;
 using Bds.Host.Api.Errors;
@@ -32,6 +34,15 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     {
         var jwt = jwtOptions.Value;
         bearer.MapInboundClaims = false;
+        bearer.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/hangfire"))
+                    context.Token = context.Request.Cookies["Bds.Hangfire"];
+                return Task.CompletedTask;
+            },
+        };
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = jwt.Issuer,
@@ -47,6 +58,7 @@ builder.Services.AddAuthorization(options => options.FallbackPolicy = new Author
     .Build());
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddBuildingBlocksApplication();
+builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddRealEstateModule(builder.Configuration);
 builder.Services.AddStorageModule();
@@ -64,8 +76,38 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new HangfireDashboardAuthorizationFilter()],
+    DisplayStorageConnectionString = false,
+});
+
+app.MapPost("/api/v1/jobs/dashboard-session", (HttpContext context) =>
+{
+    var authorization = context.Request.Headers.Authorization.ToString();
+    if (!authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        return Results.Unauthorized();
+    context.Response.Cookies.Append("Bds.Hangfire", authorization[7..], new CookieOptions
+    {
+        HttpOnly = true,
+        Secure = context.Request.IsHttps,
+        SameSite = SameSiteMode.Strict,
+        Path = "/hangfire",
+        MaxAge = TimeSpan.FromMinutes(15),
+    });
+    return Results.NoContent();
+}).RequireAuthorization(policy => policy.RequireRole("Admin"));
+
+app.MapDelete("/api/v1/jobs/dashboard-session", (HttpContext context) =>
+{
+    context.Response.Cookies.Delete("Bds.Hangfire", new CookieOptions { Path = "/hangfire" });
+    return Results.NoContent();
+}).RequireAuthorization(policy => policy.RequireRole("Admin"));
+
 app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous();
+
+app.Services.ScheduleRealEstateJobs();
 
 app.Run();
 
