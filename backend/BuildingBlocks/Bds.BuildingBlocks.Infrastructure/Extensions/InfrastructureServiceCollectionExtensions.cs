@@ -1,5 +1,6 @@
 using Bds.BuildingBlocks.Application.Abstractions;
 using Bds.BuildingBlocks.Infrastructure.BackgroundJobs;
+using Bds.BuildingBlocks.Infrastructure.Caching;
 using Bds.BuildingBlocks.Infrastructure.Email;
 using Bds.BuildingBlocks.Infrastructure.Storage;
 using Hangfire;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MimeKit;
+using StackExchange.Redis;
 using Bds.BuildingBlocks.Infrastructure.Documents;
 using Bds.BuildingBlocks.Infrastructure.Security;
 
@@ -26,6 +28,21 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddDataProtection().SetApplicationName("Bds.Website")
             .PersistKeysToFileSystem(new DirectoryInfo(Path.GetFullPath(configuration["Storage:KeyPath"] ?? "App_Data/keys")));
         services.AddScoped<IPdfRenderer, PdfRenderer>();
+        services.AddSingleton<ISpreadsheetWriter, SpreadsheetWriter>();
+        services.AddSingleton<ISpreadsheetReader, SpreadsheetReader>();
+        var redis = configuration.GetConnectionString("Redis");
+        if (string.IsNullOrWhiteSpace(redis))
+            services.AddDistributedMemoryCache();
+        else
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.ConfigurationOptions = ConfigurationOptions.Parse(redis);
+                // Keep serving requests from the database while Redis is unreachable.
+                options.ConfigurationOptions.AbortOnConnectFail = false;
+                options.ConfigurationOptions.ConnectTimeout = 2000;
+                options.InstanceName = "bds:";
+            });
+        services.AddSingleton<ICacheService, DistributedCacheService>();
         services.AddScoped<ISecretProtector, SecretProtector>();
         services.AddScoped<IFileStorage, LocalFileStorage>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();

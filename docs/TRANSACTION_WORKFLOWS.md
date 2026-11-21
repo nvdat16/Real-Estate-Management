@@ -73,6 +73,8 @@ Danh sách hỗ trợ `keyword, status, page, pageSize, sortBy, descending`; sor
 
 Scheduler Hangfire `realestate-pending-jobs` quét mỗi phút. Bản ghi công việc được tạo trong cùng transaction nghiệp vụ, nên có thể tiếp tục sau khi API/queue bị gián đoạn. Mỗi tác vụ được thử lần đầu và tối đa 3 lần thử lại, cách nhau ít nhất 1 phút; sau đó giữ trạng thái Failed. Dashboard Hangfire hiển thị từng lần chạy lỗi để Admin xem/chạy lại.
 
+Yêu cầu xuất dữ liệu (`/api/v1/exports`, xem README) dùng cùng bảng công việc với loại `Export`; trạng thái `Failed` của job hiển thị thành trạng thái của yêu cầu xuất.
+
 Job PDF bỏ qua khi đã có file, attachment được ghi có điều kiện; file thừa do tranh chấp bị xóa. Job/email chỉ chứa payload đã mã hóa hoặc ID bản ghi; lỗi SMTP không đưa thông tin định danh/OTP vào lịch sử lỗi. Email có thể gửi trùng nếu SMTP đã nhận nhưng mất kết nối trước khi xác nhận.
 
 Giữ nguyên volume api-data và khóa Data Protection qua các lần chạy. SMTP thật và provider KYC thật cần cấu hình/adapter riêng.

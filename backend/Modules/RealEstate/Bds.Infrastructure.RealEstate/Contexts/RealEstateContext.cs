@@ -35,6 +35,8 @@ public sealed class RealEstateContext(DbContextOptions<RealEstateContext> option
 
     public DbSet<WorkflowJob> WorkflowJobs => Set<WorkflowJob>();
 
+    public DbSet<ExportJob> ExportJobs => Set<ExportJob>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);

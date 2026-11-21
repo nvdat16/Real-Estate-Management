@@ -44,6 +44,12 @@ public static class RealEstateServiceCollectionExtensions
         services.AddScoped<IWorkflowDocumentRepository, WorkflowDocumentRepository>();
         services.AddScoped<WorkflowDocuments>();
         services.AddScoped<IKycProvider, DemoKycProvider>();
+        services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IExportRepository, ExportRepository>();
+        services.AddScoped<IExportService, ExportService>();
+        services.AddScoped<IImportRepository, ImportRepository>();
+        services.AddScoped<IImportService, ImportService>();
         services.AddScoped<DispatchPendingJobsJob>();
         services.AddScoped<ProcessWorkflowJob>();
         var assembly = typeof(RealEstateServiceCollectionExtensions).Assembly;

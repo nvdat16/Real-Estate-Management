@@ -1,6 +1,6 @@
 # Kế hoạch hoàn thiện backend
 
-Phạm vi: hoàn thiện các yêu cầu backend trong BRD, không xây dựng frontend. Người dùng đã duyệt triển khai tạm thời các đợt 2, 3, 4, 5. Các đợt khác giữ ở trạng thái kế hoạch.
+Phạm vi: hoàn thiện các yêu cầu backend trong BRD, không xây dựng frontend. Người dùng đã duyệt triển khai các đợt 2, 3, 4, 5 và 6. Các đợt khác giữ ở trạng thái kế hoạch.
 
 ## Tiến độ phạm vi đã duyệt
 
@@ -8,7 +8,8 @@ Phạm vi: hoàn thiện các yêu cầu backend trong BRD, không xây dựng f
 - Đã kiểm chứng luồng bán/thuê, tranh chấp cùng căn, rollback khi tạo hoa hồng lỗi, callback/replay, KYC mới nhất, giới hạn OTP, retry job và phục hồi thủ công.
 - Migration mới đều sinh bằng dotnet-ef. Chỉ chạy trên database kiểm thử riêng trong quá trình xác minh; chưa apply lên database làm việc của người dùng.
 - Chi tiết API và cách bật integration test: [TRANSACTION_WORKFLOWS.md](../docs/TRANSACTION_WORKFLOWS.md).
-- Các đợt 1, 6, 7, 8 chưa được triển khai trong lần này. Không có frontend.
+- Đợt 6 (2026-11-21): báo cáo/dashboard theo phạm vi quyền với cache Redis 2 phút; xuất listings/contracts/commissions ra xlsx/csv và dashboard ra PDF qua job nền; nhập dự án/căn hộ từ xlsx/csv theo kiểu tất cả hoặc không. Migration `AddExportJobs`, `AddReportProcedures` sinh bằng dotnet-ef. Cache danh mục và invalidation khi danh mục thay đổi chuyển sang đợt 1.
+- Các đợt 1, 7, 8 chưa được triển khai. Không có frontend.
 
 ## Hiện trạng đã đối chiếu
 
@@ -16,7 +17,7 @@ Phạm vi: hoàn thiện các yêu cầu backend trong BRD, không xây dựng f
 - Có API địa điểm, dự án, căn hộ, hồ sơ khách hàng/môi giới, tin đăng và tìm kiếm công khai.
 - Storage, SMTP và Hangfire đã được triển khai trong working tree, chưa commit. Giữ các thay đổi này khi làm tiếp.
 - Có CI chạy build, test và kiểm tra Compose trong `.github/workflows/ci.yml`; cần mở rộng kiểm thử, coverage, image và luồng triển khai.
-- Chưa có test trong project Integration. Các test hiện có gồm kiến trúc và unit test Storage/email.
+- Integration test (`Tests/Bds.Tests.Integration/Workflows`) chạy khi đặt `BDS_TEST_CONNECTION`; unit test gồm Storage/email và báo cáo/xuất/nhập.
 - Không sửa `report.doc`, `~$report.doc`, không tự stage/commit/push hoặc triển khai lên máy chủ bên ngoài.
 
 ## Thứ tự và tiêu chí hoàn thành

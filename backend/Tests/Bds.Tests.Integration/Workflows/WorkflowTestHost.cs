@@ -38,6 +38,8 @@ public sealed class WorkflowTestHost : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Default", _connection);
+        // Each test owns its database, so it must not read report cache entries written by another test.
+        builder.UseSetting("ConnectionStrings:Redis", "");
         builder.UseSetting("Storage:RootPath", Path.Combine(_directory, "files"));
         builder.UseSetting("Storage:KeyPath", Path.Combine(_directory, "keys"));
         builder.UseSetting("Kyc:CallbackKey", "test-only-kyc-callback-key-0123456789");
@@ -112,7 +114,7 @@ public sealed class WorkflowTestHost : WebApplicationFactory<Program>
         var email = Guid.NewGuid().ToString("N") + "@agent.local";
         await JsonAsync(await Admin.PostAsJsonAsync("/api/v1/users", new { email, password = "Agent@123456", fullName = "Môi giới kiểm thử", phoneNumber = "0912345678", role = "Agent" }));
         var client = await LoginAsync(email, "Agent@123456");
-        var profile = await JsonAsync(await client.PutAsJsonAsync("/api/v1/agents/me", new { fullName = "Môi giới kiểm thử", phoneNumber = "0912345678", licenseNumber = "DEMO" }));
+        var profile = await JsonAsync(await client.PutAsJsonAsync("/api/v1/agents/me", new { fullName = "Môi giới kiểm thử", phoneNumber = "0912345678", licenseNumber = "DEMO-" + Guid.NewGuid().ToString("N")[..12] }));
         return (client, profile.GetProperty("id").GetGuid());
     }
 

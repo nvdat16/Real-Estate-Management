@@ -13,7 +13,7 @@ namespace Bds.Service.RealEstate.BackgroundJobs;
 
 public sealed class ProcessWorkflowJob(IWorkflowDocumentRepository repository, IKycRepository kycRepository,
     IContractRepository contracts, IInvoiceRepository invoices, IKycProvider provider,
-    ISecretProtector secrets, IEmailSender email, IFileStorage files, IPdfRenderer pdf)
+    ISecretProtector secrets, IEmailSender email, IFileStorage files, IPdfRenderer pdf, IExportService exports)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -64,6 +64,9 @@ public sealed class ProcessWorkflowJob(IWorkflowDocumentRepository repository, I
                 case "InvoicePdf":
                     var invoice = await invoices.GetByIdAsync(job.ResourceId, Guid.Empty, true, ct) ?? throw new InvalidOperationException();
                     await SavePdfAsync("invoice", invoice.Id, "HÓA ĐƠN NỘI BỘ", InvoiceTemplate.Build(invoice), ct);
+                    break;
+                case "Export":
+                    await exports.GenerateAsync(job.ResourceId, ct);
                     break;
                 default: throw new InvalidOperationException();
             }
